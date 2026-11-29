@@ -133,6 +133,7 @@ WorkshopC comes with eight presets, built into the executable and selected with 
 | `strict` | High adherence to WorkshopC's safety principles, ownership model and struct conventions. |
 | `embedded` | Firmware-oriented settings: no dynamic allocation by default, explicit state handling, and vendor code exclusions. |
 | `nevernull` | For projects that never create or pass null pointers. Results from external libraries still need validation. Also stricter than `default` about pointer and global clarity in general. |
+| `lightweight-ownership-model` | `default` with the [lightweight struct resource management rule](rules.md#lightweight-struct-resource-management-rule) instead of the struct resource management rule: out-parameter `_alloc`/`_free` functions, and a copy by value is a move. |
 
 The reasoning behind each preset, and a side-by-side comparison of their settings, is in [Preset rationale](preset-rationale.md).
 
@@ -146,6 +147,7 @@ The reasoning behind each preset, and a side-by-side comparison of their setting
 | Safety-critical or audited code that should follow every principle | `strict` |
 | A codebase that never passes or stores null pointers | `nevernull` |
 | Like `default`, with the author's own preferences | `opinionated` |
+| Like `default`, with out-parameter alloc and free functions instead of raii structs | `lightweight-ownership-model` |
 
 A preset is a starting point, not a commitment. Any preset can be [copied into a config file](#starting-from-a-preset) and changed rule by rule.
 
@@ -224,8 +226,8 @@ The checks are:
 - **Every rule is written out with its level.** The level must be `Off`, `Warning` or `Error`.
 - **Every option of a rule that is not `Off` is written out.** No option has a default, see [file format](#file-format).
 - **Text options that name something are not empty.** Options described as "may not be empty" in [Rules](rules.md), e.g. the suffixes of the struct resource management rule, may not be `""` when their rule is not `Off`. Some only when another option needs them, e.g. `raii_struct_array_destroyer_suffix` with `allow_raii_struct_arrays: true`.
-- **Names do not collide.** The function suffixes of the struct resource management rule must be different from each other, and so must the suffixes and names of the interfaces, array struct and span struct rules.
-- **Settings that need another rule have it.** E.g. `reference_pointer.disable_null_check_rule_for_reference_pointers` needs the null check rule, `interfaces.interface_must_have_fields_that_are_private_alternative` needs the private alternative rule, `prefix_namespace.accept_pragma_once_instead_of_ifndef` needs `require_ifndef_for_filepath`, and `span_struct.allow_pod_span_to_be_initialized_manually_if_static` needs the struct resource management rule. Some settings exclude each other, e.g. `reference_pointer.allow_direct_ptr_in_if_statement` and `only_allow_reference_pointers_as_function_parameters`.
+- **Names do not collide.** The function suffixes of the struct resource management rule must be different from each other, as must those of the lightweight struct resource management rule, and so must the suffixes and names of the interfaces, array struct and span struct rules.
+- **Settings that need another rule have it.** E.g. `reference_pointer.disable_null_check_rule_for_reference_pointers` needs the null check rule, `interfaces.interface_must_have_fields_that_are_private_alternative` needs the private alternative rule, `prefix_namespace.accept_pragma_once_instead_of_ifndef` needs `require_ifndef_for_filepath`, and `span_struct.allow_pod_span_to_be_initialized_manually_if_static` needs the struct resource management rule, and `lightweight_struct_resource_management.lightweight_owning_struct_has_alternative_private_fields` needs the private alternative rule. Some settings exclude each other, e.g. `reference_pointer.allow_direct_ptr_in_if_statement` and `only_allow_reference_pointers_as_function_parameters`, and so do the struct resource management and lightweight struct resource management rules, which are alternatives: at most one of them may be on.
 - **Values make sense.** E.g. `treat_angle_bracket_includes_as_third_party` must be `true` or `false`, `prefix_namespace.stop_at_count` may not be negative, `prefix_namespace.top_dir` may not be one of the `third_party_includes`, and `array_struct.use_naming_rules_on_one_array_field_structs_without_forbidding_public_arrays` needs at least one naming option.
 
 ---

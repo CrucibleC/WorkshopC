@@ -75,7 +75,7 @@ Build folder: /repo/build (compile_commands_dir in the config)
 
 | Option | Description |
 |--------|-------------|
-| `--config <file\|preset>` | The config file, or the name of a built-in preset: `adopt`, `adopt-more`, `adopt-even-more`, `default`, `opinionated`, `strict`, `embedded` or `nevernull`. Without it, `workshopc.yaml` is searched for in the current folder and then its parents. Other configs are named `<name>.workshopc.yaml` by convention, e.g. `ci.workshopc.yaml`. |
+| `--config <file\|preset>` | The config file, or the name of a built-in preset: `adopt`, `adopt-more`, `adopt-even-more`, `default`, `opinionated`, `strict`, `embedded`, `nevernull` or `lightweight-ownership-model`. Without it, `workshopc.yaml` is searched for in the current folder and then its parents. Other configs are named `<name>.workshopc.yaml` by convention, e.g. `ci.workshopc.yaml`. |
 | `-p`, `--build-path <folder>` | The folder that holds `compile_commands.json`. Overrides `compile_commands_dir` from the config. |
 | `--third-party-include <folder>` | Add a folder to `third_party_includes`. Repeat the option to add several folders. It adds to the list of the config or preset. |
 | `--no-config-third-party-includes` | Drop the `third_party_includes` of the config or preset, so that only the folders given with `--third-party-include` are third party. Together, the two options replace the list without editing the config, e.g. when a default folder holds the project's own code. |

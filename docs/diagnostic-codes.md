@@ -17,7 +17,7 @@ Codes have the form `CCWrrcc`:
 | Part | Meaning |
 |------|---------|
 | `CCW` | CrucibleC WorkshopC |
-| `rr` | The rule, numbered in the order of the default config. `00` is WorkshopC itself: its suppression checks, and files it could not analyze. |
+| `rr` | The rule. Rules are numbered in the order they were added, which is mostly the order of the default config. `00` is WorkshopC itself: its suppression checks, and files it could not analyze. |
 | `cc` | The check within the rule, starting at `01`. |
 
 A code says nothing about severity, since the level of every rule is set in the config. The same code can be a warning in one project and an error in another.
@@ -194,6 +194,43 @@ The group rows link to the rule that reports the codes below them. `CCW0001`, `C
 | `CCW2601` | `number-type-without-typedef` | A declaration uses a built-in number type such as `int` directly instead of through a typedef, e.g. `int32_t` |
 | `CCW2602` | `number-literal-in-plain-char` | A number literal becomes the value of a plain `char`, instead of a character literal |
 | `CCW2603` | `number-typedef-without-static-assert` | A typedef of a built-in number type is not followed directly by a static assert on its size |
+| | **27 — [Lightweight struct resource management](rules.md#lightweight-struct-resource-management-rule)** | |
+| `CCW2701` | `lightweight-struct-invalid-creator` | A struct does not have exactly one lightweight data default function or owning alloc function |
+| `CCW2702` | `lightweight-struct-missing-free` | A lightweight owning struct is missing its free function |
+| `CCW2703` | `lightweight-struct-missing-copy` | A lightweight owning struct is missing its copy function |
+| `CCW2704` | `lightweight-owning-return-discarded` | A lightweight owning struct returned by a function is discarded or has a member read directly on it |
+| `CCW2705` | `lightweight-data-uninitialized` | A lightweight data struct variable or array is not initialized at its declaration |
+| `CCW2706` | `lightweight-data-incomplete-initializer` | An initializer list of a lightweight data struct does not give every field, or every array element, a value |
+| `CCW2707` | `lightweight-data-zero-init` | A lightweight data struct is zero-initialized with `{0}` or `{}` while `allow_lightweight_pod_zero_init` is `false` |
+| `CCW2708` | `lightweight-data-owning-field` | A lightweight data struct has a lightweight owning struct field |
+| `CCW2709` | `lightweight-owning-invalid-initializer` | A lightweight owning struct variable is initialized with something other than `{0}`, `{}`, an owned variable or a function return value |
+| `CCW2710` | `lightweight-owning-not-zero-initialized` | A lightweight owning struct variable is not zero-initialized while `demand_lightweight_owning_struct_zero_init` is `true` |
+| `CCW2711` | `lightweight-owning-not-created` | A lightweight owning struct variable is not created with its alloc or copy function in the statement right after its declaration |
+| `CCW2712` | `lightweight-owning-recreated` | The alloc or copy function is called on a lightweight owning struct variable that may still be alive |
+| `CCW2713` | `lightweight-owning-reassigned` | A lightweight owning struct is assigned a whole struct value, other than a move into a variable that is no longer alive |
+| `CCW2714` | `lightweight-owning-invalid-move-source` | A lightweight owning struct is copied by value from something other than a variable owned by the function |
+| `CCW2715` | `lightweight-owning-array` | An array of lightweight owning structs is declared |
+| `CCW2716` | `lightweight-owning-global-or-static` | A lightweight owning struct variable is a static local, or a global while `allow_global_lightweight_owning_struct_variables` is `false` |
+| `CCW2717` | `lightweight-owning-not-freed` | A lightweight owning struct variable is neither freed nor moved before scope exit |
+| `CCW2718` | `lightweight-owning-parameter-not-freed` | A lightweight owning struct parameter is neither freed nor moved before scope exit |
+| `CCW2719` | `lightweight-owning-use-after-free` | A lightweight owning struct is used after being freed |
+| `CCW2720` | `lightweight-owning-use-after-move` | A lightweight owning struct is used after being moved |
+| `CCW2721` | `lightweight-owning-maybe-dead` | A lightweight owning struct freed or moved on only some paths is used, freed, moved or left at scope exit |
+| `CCW2722` | `lightweight-owning-dead-in-loop` | A lightweight owning struct declared outside a loop is freed or moved inside it on a path that continues the loop |
+| `CCW2723` | `lightweight-owning-free-not-reverse-order` | A lightweight owning struct is freed before a later-declared one |
+| `CCW2724` | `lightweight-owning-field-not-freed` | An owning field is never freed in the free function of its struct |
+| `CCW2725` | `lightweight-owning-field-free-misplaced` | An owning field is not freed directly in the free function body or directly inside an if statement there, together with the other owning fields |
+| `CCW2726` | `lightweight-owning-field-multiple-frees` | An owning field has multiple free calls in the free function of its struct |
+| `CCW2727` | `lightweight-owning-field-frees-interrupted` | A return, goto or label between the owning field frees may leave a struct partly freed |
+| `CCW2728` | `lightweight-global-missing-alloc-function` | A global lightweight owning struct is not followed directly by its alloc function, whose only statement returns its creation |
+| `CCW2729` | `lightweight-global-missing-free-function` | A global lightweight owning struct is not followed, after its alloc function, by its free function, whose only statement frees it |
+| `CCW2730` | `lightweight-global-lifecycle-outside-functions` | A global lightweight owning struct is created or freed outside of its own alloc and free functions |
+| `CCW2731` | `lightweight-data-positional-initializer` | An initializer list of a lightweight data struct gives a value without naming its field with a designator |
+| `CCW2732` | `lightweight-owning-field-not-created` | An owning field is never created in the alloc or copy function of its struct |
+| `CCW2733` | `lightweight-owning-field-creation-conditional` | An owning field is created only on some paths of the alloc or copy function of its struct, e.g. inside a branch or after a short-circuit operator |
+| `CCW2734` | `lightweight-owning-field-multiple-creations` | An owning field is created more than once in the alloc or copy function of its struct |
+| `CCW2735` | `lightweight-owning-field-creations-interrupted` | A return, goto or label before the last owning field creation may leave fields that the free function frees uncreated |
+| `CCW2736` | `lightweight-owning-goto-unsupported` | A goto that the ownership analysis can not follow (backward, over the declaration of an owning struct, or computed) is used while lightweight owning structs are in scope |
 
 ---
 

@@ -20,6 +20,7 @@ If you are new to WorkshopC, [the tour](tour.md) introduces the most important r
 - [Null check rule](#null-check-rule)
 - [Argument pointer movement rule](#argument-pointer-movement-rule)
 - [Struct resource management rule (RAII)](#struct-resource-management-rule-raii)
+- [Lightweight struct resource management rule](#lightweight-struct-resource-management-rule)
 - [Interfaces rule](#interfaces-rule)
 - [Restricted malloc rule](#restricted-malloc-rule)
 - [Single return rule](#single-return-rule)
@@ -58,6 +59,7 @@ If you are new to WorkshopC, [the tour](tour.md) introduces the most important r
 | [Null check](#null-check-rule) | `null_check` | Pointer parameters are checked for null before they are dereferenced | `CCW08xx` |
 | [Argument pointer movement](#argument-pointer-movement-rule) | `argument_pointer_movement` | Pointer ownership is tagged on parameters and marked at call sites | `CCW09xx` |
 | [Struct resource management](#struct-resource-management-rule-raii) | `struct_resource_management` | Pod, raii and free structs with checked creation and cleanup | `CCW10xx`–`CCW13xx` |
+| [Lightweight struct resource management](#lightweight-struct-resource-management-rule) | `lightweight_struct_resource_management` | An alternative with data and owning structs, where a copy by value is a move | `CCW27xx` |
 | [Interfaces](#interfaces-rule) | `interfaces` | One standard layout for vtables and interfaces | `CCW14xx`–`CCW15xx` |
 | [Restricted malloc](#restricted-malloc-rule) | `restricted_malloc` | Memory functions are only used inside a few wrapper functions | `CCW16xx` |
 | [Single return](#single-return-rule) | `single_return` | Functions have one final return, optionally after guard clauses | `CCW17xx` |
@@ -465,7 +467,7 @@ Details:
 
 ## Assignment rule
 
-This rule requires every variable of a basic type (e.g. `int`, `float`, `char`, `_Bool`) or pointer type to be initialized in the statement that declares it, and the same goes for arrays of them. Initialization at declaration prevents use-before-initialization bugs and makes intent clear: a variable that exists is ready to use. Structs and unions are not covered by this check, see [struct resource management](#struct-resource-management-rule-raii) for them.
+This rule requires every variable of a basic type (e.g. `int`, `float`, `char`, `_Bool`) or pointer type to be initialized in the statement that declares it, and the same goes for arrays of them. Initialization at declaration prevents use-before-initialization bugs and makes intent clear: a variable that exists is ready to use. Structs and unions are not covered by this check, see [struct resource management](#struct-resource-management-rule-raii) or [lightweight struct resource management](#lightweight-struct-resource-management-rule) for them.
 
 Optional settings go further: they can forbid null pointers in assignments and arguments, and forbid changing a function's arguments.
 
@@ -1268,6 +1270,265 @@ Arrays of free structs are allowed anywhere, as globals, statics and locals, and
 ### Standard library and third-party structs
 
 Structs from the standard library or third-party libraries are not affected by this rule. To make sure they are always initialized and their resources released, they can be wrapped in pod and raii structs.
+
+## Lightweight struct resource management rule
+
+A lighter alternative to the [struct resource management rule](#struct-resource-management-rule-raii), closer to how resources are usually handled in C. Its lifecycle functions work on a struct through a `self` pointer and return a status, instead of returning structs by value, and there is no move function: copying an owning struct by value *is* the move. The two rules are alternatives, so a config may turn on at most one of them. This rule is on in the [`lightweight-ownership-model`](preset-rationale.md#lightweight-ownership-model) preset and `Off` in every other preset.
+
+Every struct of the project belongs to one of two categories, decided by its creator function, and must have exactly one creator:
+
+| Category | Creator function | What the rule guarantees |
+|----------|------------------|--------------------------|
+| [Lightweight data struct](#lightweight-data-structs) | `<struct> <struct>_default(...)` | Every value is initialized, and an initializer list gives every field a value |
+| [Lightweight owning struct](#lightweight-owning-structs) | `<ret> <struct>_alloc(<struct>* self, ...)` | Exactly one owner, created right after its declaration and freed or moved before every scope exit |
+
+The suffixes in the table are the ones in the presets. A struct's lifecycle functions are exempt from the rules for values of the struct, since that is where it is built and torn down: they may assign `self`, copy the struct by value and use any initializer. The ownership of local variables is still followed there, also of the struct's own type, so a temporary that is never moved into `self` or freed is reported. Structs without a name, e.g. `typedef struct { int x; } point;`, are not classified.
+
+**Config key:** `lightweight_struct_resource_management` · **Codes:** `CCW2701`–`CCW2736`
+
+```yaml
+rules:
+  lightweight_struct_resource_management:
+    level: Error
+    lightweight_data_struct_default_creator_suffix: _default
+    allow_lightweight_pod_zero_init: false
+    lightweight_owning_struct_creator_suffix: _alloc
+    demand_lightweight_owning_struct_zero_init: false
+    lightweight_owning_struct_copy_suffix: _copy
+    lightweight_owning_struct_function_return_type: bool
+    lightweight_owning_struct_destroyer_suffix: _free
+    lightweight_owning_struct_destroy_in_reverse_order: true
+    lightweight_owning_struct_standardized_lifecycle_definitions: true
+    allow_global_lightweight_owning_struct_variables: false
+    lightweight_owning_struct_has_alternative_private_fields: true
+```
+
+| Option | Description |
+|--------|-------------|
+| `lightweight_data_struct_default_creator_suffix` | Suffix of the default function of a [data struct](#lightweight-data-structs), e.g. `_default`. May not be empty. |
+| `allow_lightweight_pod_zero_init` | Allow `{0}` and `{}` to initialize a data struct, or an array of them, without giving every field a value. |
+| `lightweight_owning_struct_creator_suffix` | Suffix of the alloc function of an [owning struct](#lightweight-owning-structs), e.g. `_alloc`. May not be empty. |
+| `demand_lightweight_owning_struct_zero_init` | An owning struct variable must be declared with `{0}` or `{}` before it is created, so that it never holds garbage. Globals too, even though C zero-initializes them. |
+| `lightweight_owning_struct_copy_suffix` | Suffix of the copy function, e.g. `_copy`. May not be empty. |
+| `lightweight_owning_struct_function_return_type` | The return type of the alloc and copy functions, e.g. `bool`, `int` or a typedef of an enum such as `buffer_result`. A function's return type matches when it is written the same, or is the same type through typedefs, e.g. `int32_t` for `int` or `typedef bool status;` for `bool`. `_Bool` and `bool` are the same. May not be empty. |
+| `lightweight_owning_struct_destroyer_suffix` | Suffix of the free function, e.g. `_free`. May not be empty. |
+| `lightweight_owning_struct_destroy_in_reverse_order` | Owning structs must be freed in reverse declaration order, in functions and in free functions. A move does not count as a free, but a variable that takes over another by a move also takes over its place in the order. |
+| `lightweight_owning_struct_standardized_lifecycle_definitions` | Alloc and copy functions create each of their owning fields exactly once, on every path, and a free function frees each of them exactly once, side by side in one block. See [owning structs with owning fields](#owning-structs-with-owning-fields). |
+| `allow_global_lightweight_owning_struct_variables` | Allow global owning structs, static or not, each followed by its own alloc and free functions, see [global owning structs](#global-owning-structs). Static locals are never allowed. |
+| `lightweight_owning_struct_has_alternative_private_fields` | Every field of an owning struct is private for the [private alternative rule](#private-alternative-rule), even without the tag: only the struct's own functions, named after it and taking `self`, may reach them. Needs the private alternative rule to be on. |
+
+All the function suffixes must be different from each other.
+
+### Lightweight data structs
+
+A data struct is plain data that is copied freely, like a [pod struct](#pod-structs), but with more freedom in how it is built. It has a default function of the form `<struct> <struct>_default(...)`, and every variable is initialized at its declaration: from a function return value, another variable, a field, or an initializer list or compound literal. An initializer list must name *every* field with a designator and give it a value, e.g. `{ .x = 1, .y = 2, .z = 3 }`, so that a change to the struct is reported everywhere it is built. A value without a designator is reported even when the list is complete: `{ 1, 2, 3 }` silently fills the wrong fields once the fields are reordered, and keeps compiling when one is replaced by another of the same type. With `allow_lightweight_pod_zero_init: true`, `{0}` and `{}` are allowed too.
+
+```c
+typedef struct position
+{
+  int x, y, z;
+} position;
+
+position position_default(void);
+int position_sum(position p);
+
+void foo(position* other)
+{
+  position a = position_default();               // OK
+  position b = { .x = 1, .y = 2, .z = 3 };       // OK
+  position c = { .z = 3, .x = 1, .y = 2 };       // OK: every field, in any order
+  position h = { 1, 2, 3 };                       // Reported: the fields are not named
+  position d = { .x = 5, .y = 4 };               // Reported: z is missing
+  position e = { 0 };                             // Reported, unless allow_lightweight_pod_zero_init
+  position f;                                     // Reported: not initialized
+  position g = *other;                            // OK: copied from a value
+  int sum = position_sum((position){ .x = 1, .y = 2 });  // Reported: z is missing
+  position points[2] = { b, position_default() };        // OK: elements may come in order
+  position more[3] = { b };                               // Reported: elements are missing
+}
+```
+
+Nested lists follow the same rule: `line l = { .start = { .x = 1, .y = 2, .z = 3 }, .end = b };` and `{ .start.x = 1, ... }` are fine, while brace elision such as `line l = { 1, 2, 3, 4, 5, 6 };` names no field. The elements of an array of data structs may come in order, since an element's index does not change with the struct, but each element is built like any other value. A string literal gives a `char` array field its value. The default function itself builds the struct, so it may use any initializer. A data struct may not hold an owning struct, since copying it would copy the ownership too.
+
+### Lightweight owning structs
+
+An owning struct holds resources, such as memory or files, and has three lifecycle functions, all taking a pointer to the struct named `self` first:
+
+| Function | Example | Purpose |
+|----------|---------|---------|
+| alloc | `bool buffer_alloc(buffer* self, int size)` | Gives `self` its resources. Returns the configured type, e.g. whether it succeeded. |
+| copy | `bool buffer_copy(buffer* self, const buffer* source)` | Makes `self` an independent copy of `source`. |
+| free | `void buffer_free(buffer* self)` | Releases the resources. |
+
+The copy function must exist, but it can be declared only while WorkshopC parses the code to delete it, as for [raii structs](#deleting-copy-move-or-return):
+
+```c
+#ifdef WORKSHOPC_PARSING
+#define DELETE_LIGHTWEIGHT_COPY(name) bool name##_copy(struct name* self, const struct name* source)
+#else
+#define DELETE_LIGHTWEIGHT_COPY(name) _Static_assert(1, #name "_copy is deleted")
+#endif
+```
+
+A variable is declared without a value, or with `{0}` or `{}` (required by `demand_lightweight_owning_struct_zero_init`), and created by the alloc or copy function in the very next statement. The result of the alloc function cannot be known, so the variable must be freed even when the alloc failed: the alloc function leaves `self` in a state that is safe to free, which zero initialization makes easy.
+
+```c
+bool send_greeting(void)
+{
+  buffer greeting = { 0 };
+  if (!buffer_alloc(&greeting, 64))    // OK: created right after its declaration
+  {
+    buffer_free(&greeting);            // OK: a failed alloc is still freed
+    return false;
+  }
+
+  buffer_send(greeting);               // OK: moved into buffer_send, so no free is needed
+  return true;
+}
+```
+
+Every variable, and every parameter taken by value, must be freed or **moved** before every scope exit: the end of its block, `return`, `break`, `continue` or `goto`. A copy by value of a whole owned variable is a move, which hands its resources to a new owner and leaves the variable dead:
+- `buffer b = a;` or `b = a;` moves `a` into `b`, which must then be freed or moved itself. `b` also takes over `a`'s place in the reverse declaration order, so moving into a later variable does not change when the resources must be freed.
+- Copying `a` into a field or through a pointer moves it too. A struct's own lifecycle functions do this to fill `self`, e.g. `self->title = title;` or `*self = result;`. Anywhere else such an assignment is reported, see below.
+- `take(a)` moves `a` into the called function, whose by-value parameter now owns it. Calls through function pointers move too.
+- In `flag ? a : b`, each branch moves its own variable, so after `buffer c = flag ? a : b;` both `a` and `b` are moved on only one path each.
+- `return a;` moves `a` out to the caller. A function may return an owning struct by value, and the caller's `buffer b = make();` or `take(make())` is the new owner. Discarding the returned value, also with `(void)`, or reading a field on it directly, is reported, since it could never be freed.
+
+A dead variable needs no free, and any use of it is reported, including a free or a second move. Only a whole variable the function owns can be moved: a field (`take(holder->inner)`), something behind a pointer (`take(*p)`) or a literal would leave two owners of the same resources. To hand such a value on, pass a pointer or make a copy with the copy function.
+
+```c
+void moves(bool condition)
+{
+  buffer a;
+  (void)buffer_alloc(&a, 8);
+  buffer b = a;                        // OK: a is moved into b
+  int size = buffer_size(&a);          // Reported: a was moved into b
+
+  buffer c;
+  (void)buffer_alloc(&c, 8);
+  if (condition)
+    take(c);
+  buffer_free(&c);                     // Reported: c may already be moved
+
+  buffer d;
+  (void)buffer_alloc(&d, 8);
+  buffer_free(&d);
+  (void)buffer_alloc(&d, 16);          // OK: created again once it is dead
+  buffer_free(&d);
+  buffer_free(&b);
+}
+```
+
+Because a move looks like a plain copy, the rule follows every path. A variable freed or moved on only some paths is reported where it is used next, or where it leaves its scope, e.g. an `if` that frees it without an `else` that does too, or a `switch` without a `default`. A variable declared before a loop may not be freed or moved inside it on a path that runs the loop again, unless it is created again in the same iteration: leave the loop right after with `break` or `return`, or declare the variable inside the loop. A `do { ... } while (0)` runs once and is not a loop for this. Aliases through pointers are not followed, e.g. `buffer* p = &b; take(b); p->size`.
+
+A `goto` forward to a label in the same or an enclosing block is followed, e.g. the common `goto cleanup;` pattern, where the label is in the block of the variables it frees. Other gotos are reported rather than half followed while owning structs are in scope, and the rest of the function is then not checked for owning structs, since its paths are no longer known:
+- a goto backward, i.e. a loop made with goto: use a loop statement instead;
+- a goto that jumps over the declaration of an owning struct that is in scope at its label;
+- a computed goto, `goto *target;`.
+
+With the [no goto rule](#no-goto-rule) on, gotos are not allowed at all.
+
+Other rules for owning structs:
+- An owning struct may only be assigned to a variable of its own, never through a field, pointer or array element, and only once the variable is dead, so that its resources do not leak. The alloc or copy function may likewise only create a variable again once it is dead.
+- Arrays of owning structs are not allowed, neither as variables nor as fields.
+- An owning struct may not be a static local, which would have no place to be freed from. Globals are only allowed with `allow_global_lightweight_owning_struct_variables: true`, see below.
+- The [assignment rule](#assignment-rule)'s `forbid_zero_init_for_objects_with_pointers` reports `{0}` on a struct that holds pointers, so it does not combine with `demand_lightweight_owning_struct_zero_init: true` for such owning structs.
+
+#### Global owning structs
+
+With `allow_global_lightweight_owning_struct_variables: true`, an owning struct may be a global, static or not. Its lifetime can not be followed through the functions of a program, so it gets a fixed, visible lifecycle instead: the global is followed directly by two functions, static or not, each a single statement.
+
+- Its alloc function, named after the variable plus the alloc suffix, returns the configured type and returns the creation of the global: `return <struct>_alloc(&<variable>, ...);`, or its copy function. It may take parameters and pass them on.
+- Its free function, named after the variable plus the free suffix, is `void` with no parameters and frees the global: `<struct>_free(&<variable>);`.
+
+Nothing else may create or free the global, and since a global is not owned by any function, it can not be moved either: pass it on as a pointer. With `demand_lightweight_owning_struct_zero_init: true`, a global is written with `= { 0 }` too. A declaration with `extern` is checked where the global is defined.
+
+```c
+buffer g_log;                          // OK: followed by its two functions
+
+bool g_log_alloc(int size)
+{
+  return buffer_alloc(&g_log, size);   // OK: parameters are passed on
+}
+
+void g_log_free(void)
+{
+  buffer_free(&g_log);
+}
+
+buffer g_cache;                        // Reported: not followed by its alloc and free functions
+
+void use_log(void)
+{
+  log_line(&g_log, "started");         // OK: borrowed through a pointer
+  buffer_free(&g_log);                 // Reported: freed outside g_log_free
+}
+```
+
+WorkshopC checks that the functions exist, not that the program calls them, e.g. the alloc function at startup and the free function at shutdown.
+
+#### Owning structs with owning fields
+
+An owning struct can hold other owning structs as fields. Its alloc and copy functions create them through `self`, e.g. `buffer_alloc(&self->title, 16)`, or build them in locals and move them in, e.g. `self->title = title;`. Its free function frees them.
+
+The free function frees every field, also after a failed alloc, so with `lightweight_owning_struct_standardized_lifecycle_definitions: true` every field must have been through its own alloc or copy by then. An alloc or copy function creates each owning field exactly once, on every path, whatever happened to the fields before it: in a statement directly in the function body, not in a branch, a loop or after `&&`, `||` or `?:`, and with no `return`, `goto` or label before the last creation. A field that was only zeroed and never went through its alloc may not be safe to free, e.g. when its struct uses another value than zero for its empty state. A field is created by `<field struct>_alloc(&self->field, ...)`, `<field struct>_copy(&self->field, ...)`, a move into it, `*self = local;`, which creates every field, or `*self = (T){ .field = local, ... };`, which creates each field the literal moves a value into.
+
+One kind of early return may come before the first creation: a null check guard on the pointer parameters, e.g. `if (self == NULL) return false;` or `if (!self || source == NULL) { return false; }`, which the [null check rule](#null-check-rule) asks for. The free function is given the same null pointer and returns too, so no uncreated field is freed. Any other return before the first creation, e.g. on an invalid size, is reported: it leaves every field uncreated, while the caller still frees the struct.
+
+```c
+bool document_alloc(document* self)
+{
+  bool title_ok = buffer_alloc(&self->title, 16);  // OK
+  bool body_ok = buffer_alloc(&self->body, 64);    // OK: runs even when the title failed
+  return title_ok && body_ok;
+}
+
+bool document_copy(document* self, const document* source)
+{
+  buffer title = { 0 };
+  bool title_ok = buffer_copy(&title, &source->title);
+  buffer body = { 0 };
+  bool body_ok = buffer_copy(&body, &source->body);
+
+  self->title = title;                             // OK: moved into the field
+  self->body = body;
+  return title_ok && body_ok;
+}
+
+bool hasty_alloc(hasty* self)
+{
+  if (!buffer_alloc(&self->title, 16))
+    return false;                                  // Reported: body would never be created
+  return buffer_alloc(&self->body, 64);
+}
+```
+
+After a failed creation the remaining fields are still created, and then freed by the caller's free call: a little wasted work on a rare path, in exchange for a struct that is always safe to free.
+
+The free function frees each owning field exactly once, side by side in one block, the same as the [standardized destroy functions](#standardized-destroy-functions) of raii structs, and in reverse declaration order with `lightweight_owning_struct_destroy_in_reverse_order: true`:
+
+```c
+void document_free(document* self)
+{
+  if (self == NULL)
+    return;                            // OK: before all the field frees
+
+  buffer_free(&self->body);            // OK: reverse declaration order
+  buffer_free(&self->title);
+}
+```
+
+### Compared with struct resource management
+
+| | Struct resource management | Lightweight |
+|---|---|---|
+| Categories | pod, raii and free structs | data and owning structs |
+| Creation | `T x = T_make(...);` | `T x; T_alloc(&x, ...);`, or a move |
+| Lifecycle functions | make, copy, move, destroy, return, valid | alloc, copy, free |
+| Moving | `T_move(&x)`, and `T_return(&x)` out of a function | any copy by value of an owned variable |
+| After a move | still destroyed | dead: no use, no free |
+| Brace initializers | only in lifecycle functions | data structs, when they name and give every field |
+| Arrays of owning structs | allowed with an array destroy function | not allowed |
 
 ## Interfaces rule
 

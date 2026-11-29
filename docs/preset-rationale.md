@@ -19,6 +19,7 @@ What each rule does is described in [Rules](rules.md), and how to select and ada
 - [`strict`](#strict)
 - [`embedded`](#embedded)
 - [`nevernull`](#nevernull)
+- [`lightweight-ownership-model`](#lightweight-ownership-model)
 - [Comparison](#comparison)
   - [Rule levels](#rule-levels)
   - [Notable options](#notable-options)
@@ -103,7 +104,7 @@ The reasoning:
 
 > Recommended starting point for new projects: approachable warnings with strong defaults for ownership, pointers and resource safety.
 
-`default` is the preset the rest of the documentation is written around. Every rule is on: rules that protect correctness are errors, and rules about readability are warnings.
+`default` is the preset the rest of the documentation is written around. Every rule is on: rules that protect correctness are errors, and rules about readability are warnings. The one exception is the [lightweight struct resource management rule](rules.md#lightweight-struct-resource-management-rule): it is an alternative to the struct resource management rule, and only one of them can be on. The [`lightweight-ownership-model`](#lightweight-ownership-model) preset is `default` with the lightweight rule instead.
 
 | Rule | Level | Settings | Why |
 |------|-------|----------|-----|
@@ -147,7 +148,7 @@ The reasoning:
 > High-adherence preset: safety rules are errors, and ownership, lifetimes, naming and buffer boundaries are explicit throughout the project.
 
 Changes from `default`:
-- **Every rule is an error**, including the style rules, and `void` functions end with `return;`.
+- **Every rule is an error**, including the style rules, and `void` functions end with `return;`. The lightweight struct resource management rule stays `Off`, as in every preset except `lightweight-ownership-model`.
 - **Every movement is marked.** Call sites mark modify arguments too, with `lend()` or `MUT()`, so move, output and modify semantics are visible at declarations and call sites alike.
 - **Null checks are written out** as explicit comparisons.
 - **Every number has a stated size.** The typedef number rule covers `signed char`, `unsigned char`, `float` and `double` too, and every number typedef except the character types is followed by a static assert on its size.
@@ -196,6 +197,16 @@ Changes from `default`:
 - **Allocation in one place**, so that project code can apply its non-null policy consistently. Free structs are created with `_initialize_manually`.
 
 The preset works best together with [reference pointers](rules.md#reference-pointer-rule): parameters that must always receive a real object are tagged as references and need no null check, while normal pointers, and their checks, are kept for the boundaries with external code.
+
+## `lightweight-ownership-model`
+
+> The default preset, with the lightweight struct resource management rule instead of the struct resource management rule.
+
+Changes from `default`:
+- **The lightweight ownership model.** The [struct resource management rule](rules.md#struct-resource-management-rule-raii) is `Off` and the [lightweight struct resource management rule](rules.md#lightweight-struct-resource-management-rule) is an error, with the same settings as in `default` otherwise: data structs with a `_default` function, and owning structs with `_alloc`, `_copy` and `_free` functions that return `bool`, where a copy by value is a move. Owning structs are freed in reverse order, lifecycle functions are standardized (every owning field created on every path, and freed once), their fields are private for the private alternative rule, and globals are not allowed.
+- **Spans are built like any other data struct.** `span_struct.allow_pod_span_to_be_initialized_manually_if_static` needs the struct resource management rule, so it is `false`. A span is a data struct here, and an initializer list that names both of its fields, `{ .data = values, .size = 4 }`, is allowed anyway.
+
+Choose it over `default` when a project prefers C's usual out-parameter style, `if (!buffer_alloc(&b, n))`, to raii structs returned by value. Everything else, from pointer ownership tags to the span rules, is the same as in `default`.
 
 ---
 
