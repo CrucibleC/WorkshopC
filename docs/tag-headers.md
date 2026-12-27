@@ -119,9 +119,11 @@ static inline void* workshopc_move(void* arg) { return arg; }
 static inline void* workshopc_out(void* arg) { return arg; }
 static inline void* workshopc_modify(void* arg) { return arg; }
 
-#define move(expr) ((__typeof__(expr))workshopc_move((void*)(expr)))
-#define out(expr)  ((__typeof__(expr))workshopc_out((void*)(expr)))
-#define mut(expr)  ((__typeof__(expr))workshopc_modify((void*)(expr)))
+// The comma gives an array the type of a pointer to its first element, since
+// C has no cast to an array type
+#define move(expr) ((__typeof__(((void)0, (expr))))workshopc_move((void*)(expr)))
+#define out(expr)  ((__typeof__(((void)0, (expr))))workshopc_out((void*)(expr)))
+#define mut(expr)  ((__typeof__(((void)0, (expr))))workshopc_modify((void*)(expr)))
 
 #define moved   __attribute__((annotate("workshopc_move")))
 #define output  __attribute__((annotate("workshopc_out")))

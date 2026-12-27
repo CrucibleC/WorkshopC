@@ -25,7 +25,7 @@ void deliver(borrows inbox* box)
 ```
 
 ```text
-deliver.c:16:19:	error: pointer 'hello' may have been moved to 'inbox_push' and can not be used until it is reassigned [CCW0908]
+deliver.c:16:19:	error: pointer 'hello' may have been moved to 'inbox_push' and can not be used until it is reassigned [WSC0908]
 ```
 
 Prefer capital-letter macros? Here is the [same example with uppercase tags](docs/examples/intro-example-uppercase.md).
@@ -42,7 +42,7 @@ Prefer capital-letter macros? Here is the [same example with uppercase tags](doc
 
 ## Start here
 
-- **Starting a new project?** Use the `default` preset: every rule is on, except the lightweight alternative to struct resource management, and the rules that protect correctness are errors. → [Built-in presets](docs/configuration.md#built-in-presets)
+- **Starting a new project?** Use the `default` preset: every rule is on, except the lightweight alternative to struct resource management, and the rules that protect correctness are errors. For that alternative, use `lightweight-ownership-model`. → [Built-in presets](docs/configuration.md#built-in-presets)
 - **Bringing in existing code?** Follow the adoption path, which raises the bar one step at a time: `adopt` → `adopt-more` → `adopt-even-more`. → [The adoption path](docs/configuration.md#the-adoption-path)
 - **Want to see the style first?** → [Take the 10 min tour](docs/tour.md)
 

@@ -49,36 +49,36 @@ If you are new to WorkshopC, [the tour](tour.md) introduces the most important r
 
 | Rule | Config key | What it enforces | Codes |
 |------|------------|------------------|-------|
-| [Enum](#enum-rule) | `enum` | No enums, or typedef enums that only take their own members | `CCW01xx` |
-| [Private](#private-rule) | `private` | Fields with a private name are only reached through static accessors | `CCW02xx` |
-| [Private alternative](#private-alternative-rule) | `private_alternative` | Tagged fields are only reached through their own struct's functions | `CCW03xx` |
-| [Function pointer](#function-pointer-rule) | `function_pointer` | Every function pointer is written with a typedef | `CCW04xx` |
-| [Typedef struct](#typedef-struct-rule) | `typedef_struct` | Every struct has a typedef | `CCW05xx` |
-| [Assignment](#assignment-rule) | `assignment` | Variables are initialized at declaration, optionally no null and no argument changes | `CCW06xx` |
-| [Prefix namespace](#prefix-namespace-rule) | `prefix_namespace` | Names in headers carry a prefix built from their folder path | `CCW07xx` |
-| [Null check](#null-check-rule) | `null_check` | Pointer parameters are checked for null before they are dereferenced | `CCW08xx` |
-| [Argument pointer movement](#argument-pointer-movement-rule) | `argument_pointer_movement` | Pointer ownership is tagged on parameters and marked at call sites | `CCW09xx` |
-| [Struct resource management](#struct-resource-management-rule-raii) | `struct_resource_management` | Pod, raii and free structs with checked creation and cleanup | `CCW10xx`–`CCW13xx` |
-| [Lightweight struct resource management](#lightweight-struct-resource-management-rule) | `lightweight_struct_resource_management` | An alternative with data and owning structs, where a copy by value is a move | `CCW27xx` |
-| [Interfaces](#interfaces-rule) | `interfaces` | One standard layout for vtables and interfaces | `CCW14xx`–`CCW15xx` |
-| [Restricted malloc](#restricted-malloc-rule) | `restricted_malloc` | Memory functions are only used inside a few wrapper functions | `CCW16xx` |
-| [Single return](#single-return-rule) | `single_return` | Functions have one final return, optionally after guard clauses | `CCW17xx` |
-| [Strict switch](#strict-switch-rule) | `strict_switch` | Every switch has a default, and no case falls through | `CCW18xx` |
-| [Global variable](#global-variable-rule) | `global_variable` | Linkage, const and naming conventions for globals and static locals | `CCW19xx` |
-| [Reference pointer](#reference-pointer-rule) | `reference_pointer` | Tagged pointer parameters always point to a real object | `CCW20xx` |
-| [Function discard](#function-discard-rule) | `function_discard` | Return values are used, or discarded explicitly with `(void)` | `CCW21xx` |
-| [Array struct](#array-struct-rule) | `array_struct` | Arrays live inside structs, and array structs follow naming conventions | `CCW22xx` |
-| [Span struct](#span-struct-rule) | `span_struct` | Pointer and size travel together in standard span structs | `CCW23xx` |
-| [Const field](#const-field-rule) | `const_field` | Struct fields are never const themselves | `CCW24xx` |
-| [No goto](#no-goto-rule) | `no_goto` | No goto statements | `CCW25xx` |
-| [Typedef number](#typedef-number-rule) | `typedef_number` | Built-in number types are only used through a typedef, e.g. `int32_t` | `CCW26xx` |
-| [Suppression reason](#suppression-reason-rule) | `suppression_reason_rule` | Every suppression gives a reason | `CCW0002` |
+| [Enum](#enum-rule) | `enum` | No enums, or typedef enums that only take their own members | `WSC01xx` |
+| [Private](#private-rule) | `private` | Fields with a private name are only reached through static accessors | `WSC02xx` |
+| [Private alternative](#private-alternative-rule) | `private_alternative` | Tagged fields are only reached through their own struct's functions | `WSC03xx` |
+| [Function pointer](#function-pointer-rule) | `function_pointer` | Every function pointer is written with a typedef | `WSC04xx` |
+| [Typedef struct](#typedef-struct-rule) | `typedef_struct` | Every struct has a typedef | `WSC05xx` |
+| [Assignment](#assignment-rule) | `assignment` | Variables are initialized at declaration, optionally no null and no argument changes | `WSC06xx` |
+| [Prefix namespace](#prefix-namespace-rule) | `prefix_namespace` | Names in headers carry a prefix built from their folder path | `WSC07xx` |
+| [Null check](#null-check-rule) | `null_check` | Pointer parameters are checked for null before they are dereferenced | `WSC08xx` |
+| [Argument pointer movement](#argument-pointer-movement-rule) | `argument_pointer_movement` | Pointer ownership is tagged on parameters and marked at call sites | `WSC09xx` |
+| [Struct resource management](#struct-resource-management-rule-raii) | `struct_resource_management` | Pod, raii and free structs with checked creation and cleanup | `WSC10xx`–`WSC13xx` |
+| [Lightweight struct resource management](#lightweight-struct-resource-management-rule) | `lightweight_struct_resource_management` | An alternative with data and owning structs, where a copy by value is a move | `WSC27xx` |
+| [Interfaces](#interfaces-rule) | `interfaces` | One standard layout for vtables and interfaces | `WSC14xx`–`WSC15xx` |
+| [Restricted malloc](#restricted-malloc-rule) | `restricted_malloc` | Memory functions are only used inside a few wrapper functions | `WSC16xx` |
+| [Single return](#single-return-rule) | `single_return` | Functions have one final return, optionally after guard clauses | `WSC17xx` |
+| [Strict switch](#strict-switch-rule) | `strict_switch` | Every switch has a default, and no case falls through | `WSC18xx` |
+| [Global variable](#global-variable-rule) | `global_variable` | Linkage, const and naming conventions for globals and static locals | `WSC19xx` |
+| [Reference pointer](#reference-pointer-rule) | `reference_pointer` | Tagged pointer parameters always point to a real object | `WSC20xx` |
+| [Function discard](#function-discard-rule) | `function_discard` | Return values are used, or discarded explicitly with `(void)` | `WSC21xx` |
+| [Array struct](#array-struct-rule) | `array_struct` | Arrays live inside structs, and array structs follow naming conventions | `WSC22xx` |
+| [Span struct](#span-struct-rule) | `span_struct` | Pointer and size travel together in standard span structs | `WSC23xx` |
+| [Const field](#const-field-rule) | `const_field` | Struct fields are never const themselves | `WSC24xx` |
+| [No goto](#no-goto-rule) | `no_goto` | No goto statements | `WSC25xx` |
+| [Typedef number](#typedef-number-rule) | `typedef_number` | Built-in number types are only used through a typedef, e.g. `int32_t` | `WSC26xx` |
+| [Suppression reason](#suppression-reason-rule) | `suppression_reason_rule` | Every suppression gives a reason | `WSC0002` |
 
 ## Enum rule
 
 An `enum` in C is just an integer: an enum variable accepts any integer, and enum values mix freely with arithmetic, which easily creates bugs. This rule either forbids enums completely or, with `allow_enum_typedef: true`, allows them under strict rules.
 
-**Config key:** `enum` · **Codes:** `CCW0101`–`CCW0106`
+**Config key:** `enum` · **Codes:** `WSC0101`–`WSC0106`
 
 ```yaml
 rules:
@@ -170,7 +170,7 @@ Details:
 
 This rule makes a struct field private by its name: every field named `private_field` (e.g. `_private`), in any struct, may only be accessed from a few accessor functions in a source file. Keeping private data behind a handful of functions means that the rest of the code can not put the struct in an inconsistent state, and that changing the private layout only affects one file.
 
-**Config key:** `private` · **Codes:** `CCW0201`–`CCW0202`
+**Config key:** `private` · **Codes:** `WSC0201`–`WSC0202`
 
 ```yaml
 rules:
@@ -271,7 +271,7 @@ Details:
 
 This rule is an alternative to the [private rule](#private-rule) that, instead of matching a field by name, matches any field tagged with the privacy tag. A [premade tag header](tag-headers.md) can be used as is. The tag is a macro that adds an annotation while WorkshopC analyzes the code and expands to nothing otherwise, so its name can be changed freely.
 
-**Config key:** `private_alternative` · **Codes:** `CCW0301`–`CCW0302`
+**Config key:** `private_alternative` · **Codes:** `WSC0301`–`WSC0302`
 
 ```yaml
 rules:
@@ -364,7 +364,7 @@ As with the private rule, an access outside of any function is always reported, 
 
 This rule requires every function pointer to be written with a typedef, whether it is a variable, a parameter, a struct field or the return type of a function. A typedef makes function signatures readable, keeps a signature in one place when it changes, and makes it harder to mistype.
 
-**Config key:** `function_pointer` · **Codes:** `CCW0401`
+**Config key:** `function_pointer` · **Codes:** `WSC0401`
 
 ```yaml
 rules:
@@ -418,7 +418,7 @@ Details:
 
 This rule requires every struct definition to have a typedef. Typedefs keep the codebase consistent, remove the need to write `struct` every time the type is used, and give every type one uniform way to be named.
 
-**Config key:** `typedef_struct` · **Codes:** `CCW0501`
+**Config key:** `typedef_struct` · **Codes:** `WSC0501`
 
 ```yaml
 rules:
@@ -471,7 +471,7 @@ This rule requires every variable of a basic type (e.g. `int`, `float`, `char`, 
 
 Optional settings go further: they can forbid null pointers in assignments and arguments, and forbid changing a function's arguments.
 
-**Config key:** `assignment` · **Codes:** `CCW0601`–`CCW0612`
+**Config key:** `assignment` · **Codes:** `WSC0601`–`WSC0612`
 
 ```yaml
 rules:
@@ -572,7 +572,7 @@ void foo(const char* name, int x, RGB color, RGB* rgb)
 
 This rule requires the names declared in a header to start with a prefix built from the header's folder path, which mimics namespaces in languages such as C++. It prevents naming collisions in large projects and makes it obvious at a glance which module a name belongs to. Optionally, the header must also have an include guard built from its path.
 
-**Config key:** `prefix_namespace` · **Codes:** `CCW0701`–`CCW0702`
+**Config key:** `prefix_namespace` · **Codes:** `WSC0701`–`WSC0702`
 
 ```yaml
 rules:
@@ -639,7 +639,7 @@ With `work_from_top: false` and `stop_at_count: 1`, only the folder closest to t
 
 Every pointer parameter must be checked for null before it is dereferenced. A function can then never crash on a null argument, and the check documents that null is an input the function handles.
 
-**Config key:** `null_check` · **Codes:** `CCW0801`
+**Config key:** `null_check` · **Codes:** `WSC0801`
 
 ```yaml
 rules:
@@ -711,7 +711,7 @@ Parameters of the [reference pointer rule](#reference-pointer-rule) can never be
 
 This rule makes the ownership of pointers visible. Every non-const pointer parameter must be tagged with how the function uses it, and call sites can be required to mark the argument with a matching operator, so both the function and the call site show what happens to the pointer. A [premade tag header](tag-headers.md) can be used as is, and all the names can be changed.
 
-**Config key:** `argument_pointer_movement` · **Codes:** `CCW0901`–`CCW0912`
+**Config key:** `argument_pointer_movement` · **Codes:** `WSC0901`–`WSC0912`
 
 There are three tags:
 - **move**: the function takes ownership of the pointer, e.g. it stores it or frees it. The caller may not use the pointer again until it has been given a new value.
@@ -911,7 +911,7 @@ This rule brings RAII (Resource Acquisition Is Initialization) to C. Every struc
 
 The suffixes in the table are the ones used by the `default` preset. A struct's creator and its other lifecycle functions are exempt from the struct's rules, since that is where the struct is actually built: they may, for example, set fields directly or use brace initializers.
 
-**Config key:** `struct_resource_management` · **Codes:** `CCW1001`–`CCW1006`, `CCW1101`–`CCW1112`, `CCW1201`–`CCW1211`, `CCW1301`–`CCW1305`
+**Config key:** `struct_resource_management` · **Codes:** `WSC1001`–`WSC1006`, `WSC1101`–`WSC1112`, `WSC1201`–`WSC1211`, `WSC1301`–`WSC1305`
 
 ```yaml
 rules:
@@ -1170,7 +1170,7 @@ If building a field needs steps first, e.g. checking that it is valid, do them w
 
 #### Arrays of raii structs
 
-With `allow_raii_struct_arrays: true` and `raii_struct_array_destroyer_suffix` set (e.g. `_destroy_array`), one-dimensional arrays of raii structs are allowed outside of structs. Every element must be initialized from a function return value, and the array must be destroyed before every scope exit with the array destroy function, whose first argument must be the array itself and whose second argument must be the size of the array. The function is not required for a raii struct in general, only once an array of it is declared, and it must have the signature `void <struct name><suffix>(<struct name>* self, size_t n)`.
+With `allow_raii_struct_arrays: true` and `raii_struct_array_destroyer_suffix` set (e.g. `_destroy_array`), one-dimensional arrays of raii structs are allowed outside of structs. Every element must be initialized from a function return value, and the array must be destroyed before every scope exit with the array destroy function, whose first argument must be the array itself, `names` or `&names[0]`, and whose second argument must be the size of the array. The function is not required for a raii struct in general, only once an array of it is declared, and it must have the signature `void <struct name><suffix>(<struct name>* self, size_t n)`.
 
 ```c
 void dynamic_string_destroy_array(d_str* self, size_t n);
@@ -1183,7 +1183,7 @@ void foo(void)
 }
 ```
 
-An array destroyed element by element, with the wrong size, or through a pointer is reported, as is an array of arrays of raii structs. With the span struct rule's `require_span_immediately_after_array: true`, the array destroy function is still given the array itself, not its span.
+An array destroyed element by element, with the wrong size, or through another pointer, e.g. `&names[1]`, is reported, as is an array of arrays of raii structs. With the span struct rule's `require_span_immediately_after_array: true`, the array destroy function is still given the array itself, not its span.
 
 #### Lifetime settings
 
@@ -1284,7 +1284,7 @@ Every struct of the project belongs to one of two categories, decided by its cre
 
 The suffixes in the table are the ones in the presets. A struct's lifecycle functions are exempt from the rules for values of the struct, since that is where it is built and torn down: they may assign `self`, copy the struct by value and use any initializer. The ownership of local variables is still followed there, also of the struct's own type, so a temporary that is never moved into `self` or freed is reported. Structs without a name, e.g. `typedef struct { int x; } point;`, are not classified.
 
-**Config key:** `lightweight_struct_resource_management` · **Codes:** `CCW2701`–`CCW2736`
+**Config key:** `lightweight_struct_resource_management` · **Codes:** `WSC2701`–`WSC2740`
 
 ```yaml
 rules:
@@ -1297,6 +1297,9 @@ rules:
     lightweight_owning_struct_copy_suffix: _copy
     lightweight_owning_struct_function_return_type: bool
     lightweight_owning_struct_destroyer_suffix: _free
+    lightweight_owning_struct_array_creator_suffix: _alloc_array
+    lightweight_owning_struct_array_copy_suffix: _copy_array
+    lightweight_owning_struct_array_destroyer_suffix: _free_array
     lightweight_owning_struct_destroy_in_reverse_order: true
     lightweight_owning_struct_standardized_lifecycle_definitions: true
     allow_global_lightweight_owning_struct_variables: false
@@ -1310,8 +1313,11 @@ rules:
 | `lightweight_owning_struct_creator_suffix` | Suffix of the alloc function of an [owning struct](#lightweight-owning-structs), e.g. `_alloc`. May not be empty. |
 | `demand_lightweight_owning_struct_zero_init` | An owning struct variable must be declared with `{0}` or `{}` before it is created, so that it never holds garbage. Globals too, even though C zero-initializes them. |
 | `lightweight_owning_struct_copy_suffix` | Suffix of the copy function, e.g. `_copy`. May not be empty. |
-| `lightweight_owning_struct_function_return_type` | The return type of the alloc and copy functions, e.g. `bool`, `int` or a typedef of an enum such as `buffer_result`. A function's return type matches when it is written the same, or is the same type through typedefs, e.g. `int32_t` for `int` or `typedef bool status;` for `bool`. `_Bool` and `bool` are the same. May not be empty. |
+| `lightweight_owning_struct_function_return_type` | The return type of the alloc and copy functions, also those for arrays, e.g. `bool`, `int` or a typedef of an enum such as `buffer_result`. A function's return type matches when it is written the same, or is the same type through typedefs, e.g. `int32_t` for `int` or `typedef bool status;` for `bool`. `_Bool` and `bool` are the same. May not be empty. |
 | `lightweight_owning_struct_destroyer_suffix` | Suffix of the free function, e.g. `_free`. May not be empty. |
+| `lightweight_owning_struct_array_creator_suffix` | Suffix of the function that creates an [array of owning structs](#arrays-of-owning-structs), e.g. `_alloc_array`. May not be empty. |
+| `lightweight_owning_struct_array_copy_suffix` | Suffix of the function that creates an array as a copy of another, e.g. `_copy_array`. May not be empty. |
+| `lightweight_owning_struct_array_destroyer_suffix` | Suffix of the function that frees an array, e.g. `_free_array`. May not be empty. |
 | `lightweight_owning_struct_destroy_in_reverse_order` | Owning structs must be freed in reverse declaration order, in functions and in free functions. A move does not count as a free, but a variable that takes over another by a move also takes over its place in the order. |
 | `lightweight_owning_struct_standardized_lifecycle_definitions` | Alloc and copy functions create each of their owning fields exactly once, on every path, and a free function frees each of them exactly once, side by side in one block. See [owning structs with owning fields](#owning-structs-with-owning-fields). |
 | `allow_global_lightweight_owning_struct_variables` | Allow global owning structs, static or not, each followed by its own alloc and free functions, see [global owning structs](#global-owning-structs). Static locals are never allowed. |
@@ -1348,7 +1354,7 @@ void foo(position* other)
 }
 ```
 
-Nested lists follow the same rule: `line l = { .start = { .x = 1, .y = 2, .z = 3 }, .end = b };` and `{ .start.x = 1, ... }` are fine, while brace elision such as `line l = { 1, 2, 3, 4, 5, 6 };` names no field. The elements of an array of data structs may come in order, since an element's index does not change with the struct, but each element is built like any other value. A string literal gives a `char` array field its value. The default function itself builds the struct, so it may use any initializer. A data struct may not hold an owning struct, since copying it would copy the ownership too.
+Nested lists follow the same rule: `line l = { .start = { .x = 1, .y = 2, .z = 3 }, .end = b };` and `{ .start.x = 1, ... }` are fine, while brace elision such as `line l = { 1, 2, 3, 4, 5, 6 };` names no field. The elements of an array of data structs may come in order, since an element's index does not change with the struct, but each element is built like any other value. A string literal gives a `char` array field its value. The default function itself builds the struct, so it may use any initializer. A data struct may not hold an owning struct, or an array of them, since copying it would copy the ownership too.
 
 ### Lightweight owning structs
 
@@ -1430,9 +1436,74 @@ With the [no goto rule](#no-goto-rule) on, gotos are not allowed at all.
 
 Other rules for owning structs:
 - An owning struct may only be assigned to a variable of its own, never through a field, pointer or array element, and only once the variable is dead, so that its resources do not leak. The alloc or copy function may likewise only create a variable again once it is dead.
-- Arrays of owning structs are not allowed, neither as variables nor as fields.
+- An array of owning structs is created and freed as a whole, see [arrays of owning structs](#arrays-of-owning-structs).
 - An owning struct may not be a static local, which would have no place to be freed from. Globals are only allowed with `allow_global_lightweight_owning_struct_variables: true`, see below.
 - The [assignment rule](#assignment-rule)'s `forbid_zero_init_for_objects_with_pointers` reports `{0}` on a struct that holds pointers, so it does not combine with `demand_lightweight_owning_struct_zero_init: true` for such owning structs.
+
+#### Arrays of owning structs
+
+An owning struct can be stored in an array, as a local, a global or a field of another owning struct. The whole array is created, copied and freed at once, by array functions of the element struct:
+
+| Function | With a pointer and a size | With a span |
+|----------|---------------------------|-------------|
+| alloc | `bool buffer_alloc_array(buffer* self, size_t count, ...)` | `bool buffer_alloc_array(buffer_span self, ...)` |
+| copy | `bool buffer_copy_array(buffer* self, size_t count, const buffer* source, ...)` | `bool buffer_copy_array(buffer_span self, buffer_const_span source, ...)` |
+| free | `void buffer_free_array(buffer* self, size_t count)` | `void buffer_free_array(buffer_span self)` |
+
+The functions take a span by value when the [span struct rule](#span-struct-rule) is on with [`require_span_immediately_after_array: true`](#requiring-a-span-after-every-array), and a pointer and a size otherwise. `self` must be named so, the size is a `size_t` with any name, and `source` may be a span or a const span. The functions are not needed to declare an owning struct, only once an array of it is: a free function, and an alloc or a copy function.
+
+An array follows the rules of a single variable. It is declared without a value, or with `{0}` or `{}` (required by `demand_lightweight_owning_struct_zero_init`), created in the very next statement, and freed before every scope exit, in reverse order together with the other owning structs. Every element must be created, since the free function frees them all, also after a failed alloc: the array alloc function creates every element whatever happened to the ones before it.
+
+```c
+bool buffer_alloc_array(buffer* self, size_t count, int size)
+{
+  bool ok = true;
+  for (size_t i = 0; i < count; i++)
+    ok = buffer_alloc(&self[i], size) && ok;   // every element, also after a failed one
+  return ok;
+}
+
+void use_buffers(void)
+{
+  buffer items[4] = { 0 };
+  bool ok = buffer_alloc_array(items, 4, 64);  // OK: created right after its declaration
+  if (ok)
+    log_line(&items[2], "ready");              // OK: an element is lent out
+  buffer_free_array(items, 4);                 // OK
+}
+
+void misuse_buffers(void)
+{
+  buffer items[4] = { 0 };
+  (void)buffer_alloc_array(items, 4, 64);
+  buffer_free(&items[2]);                      // Reported: an element is not freed on its own
+  buffer_free_array(items, 3);                 // Reported: items has 4 elements
+}
+```
+
+With a required span, the span comes between the array and its creation, and the array is only reached through it:
+
+```c
+void use_buffers(void)
+{
+  buffer items[4] = { 0 };
+  buffer_span items_span = { .data = items, .size = 4 };
+  bool ok = buffer_alloc_array(items_span, 64);
+  if (ok)
+    log_line(&items_span.data[2], "ready");
+  buffer_free_array(items_span);
+}
+```
+
+- The size given to an array function must be a constant equal to the size of the array, e.g. `4`, a macro, `sizeof(items) / sizeof(items[0])` or the size of a span, `items_span.size`, and the array is given from its start: `items` or `&items[0]`. The source of a copy may be larger than the array, but not smaller. A pointer whose array can not be seen, e.g. a parameter, is not checked.
+- With [callsite operators](#argument-pointer-movement-rule), write `buffer_alloc_array(overwrite(items), 4, 64)`.
+- An element may be used and lent out through a pointer, but not created, copied into, freed, moved or assigned on its own.
+- An array has one dimension with a constant size. Variable-length, multi-dimensional and flexible arrays are reported, and so are static locals.
+- A global array needs `allow_global_lightweight_owning_struct_variables: true` and its two functions, like any [global owning struct](#global-owning-structs), e.g. `return buffer_alloc_array(g_pool, 4, size);`. A required span comes before them.
+- A span is judged by its initializer, which must be a list such as `{ .data = items, .size = 4 }`. Later changes to the span are not followed.
+- WorkshopC checks the calls, not that the array functions reach every element.
+
+For storage that is only partly filled, use a pointer field and a count in an owning struct instead, e.g. `buffer* items; size_t count; size_t capacity;`. Its elements are not followed, so the struct's own functions must keep track of which of them have been created.
 
 #### Global owning structs
 
@@ -1472,6 +1543,8 @@ WorkshopC checks that the functions exist, not that the program calls them, e.g.
 An owning struct can hold other owning structs as fields. Its alloc and copy functions create them through `self`, e.g. `buffer_alloc(&self->title, 16)`, or build them in locals and move them in, e.g. `self->title = title;`. Its free function frees them.
 
 The free function frees every field, also after a failed alloc, so with `lightweight_owning_struct_standardized_lifecycle_definitions: true` every field must have been through its own alloc or copy by then. An alloc or copy function creates each owning field exactly once, on every path, whatever happened to the fields before it: in a statement directly in the function body, not in a branch, a loop or after `&&`, `||` or `?:`, and with no `return`, `goto` or label before the last creation. A field that was only zeroed and never went through its alloc may not be safe to free, e.g. when its struct uses another value than zero for its empty state. A field is created by `<field struct>_alloc(&self->field, ...)`, `<field struct>_copy(&self->field, ...)`, a move into it, `*self = local;`, which creates every field, or `*self = (T){ .field = local, ... };`, which creates each field the literal moves a value into.
+
+An array field is created and freed by the [array functions](#arrays-of-owning-structs) of its element struct, for the whole array: `buffer_alloc_array(self->items, 8, 64)` and `buffer_free_array(self->items, 8)`, or with a span, `buffer_alloc_array((buffer_span){ .data = self->items, .size = 8 }, 64)`. A loop over its elements does not count, since WorkshopC can not see that it reaches all of them.
 
 One kind of early return may come before the first creation: a null check guard on the pointer parameters, e.g. `if (self == NULL) return false;` or `if (!self || source == NULL) { return false; }`, which the [null check rule](#null-check-rule) asks for. The free function is given the same null pointer and returns too, so no uncreated field is freed. Any other return before the first creation, e.g. on an invalid size, is reported: it leaves every field uncreated, while the caller still frees the struct.
 
@@ -1528,13 +1601,13 @@ void document_free(document* self)
 | Moving | `T_move(&x)`, and `T_return(&x)` out of a function | any copy by value of an owned variable |
 | After a move | still destroyed | dead: no use, no free |
 | Brace initializers | only in lifecycle functions | data structs, when they name and give every field |
-| Arrays of owning structs | allowed with an array destroy function | not allowed |
+| Arrays of owning structs | allowed with an array destroy function | allowed with array alloc and free functions |
 
 ## Interfaces rule
 
 This rule standardizes how interfaces and their vtables are written. A vtable is a set of functions, and an interface pairs an object with the vtable of functions that work on it. With one standard layout, dynamic dispatch looks the same everywhere in the project and is easy to inspect.
 
-**Config key:** `interfaces` · **Codes:** `CCW1401`–`CCW1406`, `CCW1501`–`CCW1504`
+**Config key:** `interfaces` · **Codes:** `WSC1401`–`WSC1406`, `WSC1501`–`WSC1504`
 
 ```yaml
 rules:
@@ -1613,7 +1686,7 @@ struct broken_interface
 
 This rule keeps all dynamic memory handling in one place. The memory functions `malloc`, `calloc`, `realloc`, `free`, `strdup`, `strndup`, `asprintf`, `getline` and `realpath` may only be used inside the functions listed in the config. All of them either allocate or free memory, some of them without it being obvious (`getline` grows the buffer it is given and `realpath` allocates when given `NULL`). With allocation behind a few wrappers, a project can add tracking, pools or failure handling in one place.
 
-**Config key:** `restricted_malloc` · **Codes:** `CCW1601`
+**Config key:** `restricted_malloc` · **Codes:** `WSC1601`
 
 ```yaml
 rules:
@@ -1657,7 +1730,7 @@ A macro that expands to one of the functions counts as using it where the macro 
 
 This rule requires every function to have a single return statement, which must be the last statement of the function. A function with one exit point is easier to follow, and cleanup code placed before the return can never be skipped.
 
-**Config key:** `single_return` · **Codes:** `CCW1701`–`CCW1702`
+**Config key:** `single_return` · **Codes:** `WSC1701`–`WSC1702`
 
 ```yaml
 rules:
@@ -1721,7 +1794,7 @@ With `require_return_for_void: true`, `void` functions must also end with `retur
 
 This rule requires every `switch` statement to have a `default` case, and every case (including `default`) to end with a `break` or `return`, so that a missing `break` can never silently fall through into the next case, and no value is left unhandled.
 
-**Config key:** `strict_switch` · **Codes:** `CCW1801`–`CCW1802`
+**Config key:** `strict_switch` · **Codes:** `WSC1801`–`WSC1802`
 
 ```yaml
 rules:
@@ -1752,7 +1825,7 @@ A case also ends correctly with `continue` or `goto`, with a call to a function 
 
 This rule enforces conventions for global (file scope) variables and static local variables, which makes them easy to spot and limits who can change them. Each option can be enabled separately.
 
-**Config key:** `global_variable` · **Codes:** `CCW1901`–`CCW1905`
+**Config key:** `global_variable` · **Codes:** `WSC1901`–`WSC1905`
 
 ```yaml
 rules:
@@ -1817,7 +1890,7 @@ const char* NAME_POINTER = "name";      // Reported: the pointer itself is mutab
 
 A reference pointer is a pointer parameter that always points to a real object, so it can never be null. It is marked with a tag, a macro that WorkshopC sees as an annotation. A [premade tag header](tag-headers.md) can be used as is, and the macro name can be changed freely. References make the difference between "may be null" and "is always an object" part of a function's signature, and the call sites are checked against it.
 
-**Config key:** `reference_pointer` · **Codes:** `CCW2001`–`CCW2012`
+**Config key:** `reference_pointer` · **Codes:** `WSC2001`–`WSC2012`
 
 ```yaml
 rules:
@@ -2012,7 +2085,7 @@ void process(borrows massive Data* data)
 
 This rule requires the result of every call to a non-void function to be used. Ignored results are a common source of bugs, since many functions report failure through their return value. An explicit cast to `void` documents that discarding the result is intentional, and is allowed.
 
-**Config key:** `function_discard` · **Codes:** `CCW2101`
+**Config key:** `function_discard` · **Codes:** `WSC2101`
 
 ```yaml
 rules:
@@ -2046,7 +2119,7 @@ Calls through function pointers are checked like direct calls, whether the point
 
 This rule requires arrays to be declared only as fields inside structs. It helps prevent passing the wrong array size through C's array-to-pointer decay: once an array becomes a pointer, a receiving function can not know its length unless the caller also supplies it correctly. A struct keeps the array and its size together, even when it is passed around.
 
-**Config key:** `array_struct` · **Codes:** `CCW2201`–`CCW2204`
+**Config key:** `array_struct` · **Codes:** `WSC2201`–`WSC2204`
 
 ```yaml
 rules:
@@ -2073,7 +2146,7 @@ rules:
 | `struct_name_as_prefix` | The name of an array of project structs starts with the element struct's name. |
 | `use_naming_rules_on_one_array_field_structs_without_forbidding_public_arrays` | Allow arrays anywhere, and only apply the naming options. See [naming rules without forbidding arrays](#naming-rules-without-forbidding-arrays). |
 
-With `only_allow_array_passing_to_library_functions: false`, the rule only checks that arrays are struct fields. With it set to `true`, an array field may only be passed directly to a function declared by the standard library or in a `third_party_includes` path. Calls to project functions are reported, so project code must expose a safer wrapper or another deliberate interface instead.
+With `only_allow_array_passing_to_library_functions: false`, the rule only checks that arrays are struct fields. With it set to `true`, an array field may only be passed directly to a function declared by the standard library or in a `third_party_includes` path, to the array destroy function of an [array of raii structs](#arrays-of-raii-structs), or to the array functions of an [array of lightweight owning structs](#arrays-of-owning-structs), whose size WorkshopC checks. Calls to project functions are reported, so project code must expose a safer wrapper or another deliberate interface instead.
 
 ```c
 struct image
@@ -2132,7 +2205,7 @@ struct int_values { int values[5]; };                   // Reported: must end wi
 
 This rule standardizes span types, which pair a pointer with an element count. Any struct whose name ends with `span_struct_suffix` or `const_span_struct_suffix` must contain exactly two fields: a pointer named `data` and a `size_t` named `size`. Optional settings then make spans the standard way to pass arrays and buffers around, so that a pointer never travels without its size.
 
-**Config key:** `span_struct` · **Codes:** `CCW2301`–`CCW2309`
+**Config key:** `span_struct` · **Codes:** `WSC2301`–`WSC2309`
 
 ```yaml
 rules:
@@ -2236,7 +2309,7 @@ With `require_span_immediately_after_array: true`, every array outside of a stru
 After that, the span is the one way to reach the array. The array may not be named again, except:
 - in the span's initializer,
 - in code that is never evaluated: `sizeof`, `_Alignof` and `__typeof__`,
-- as the first argument of the array destroy function of an [array of raii structs](#arrays-of-raii-structs), e.g. `int_vector_destroy_array(vectors, 2)`, when that function has the exact signature `void <struct name><suffix>(<struct name>* self, size_t n)` and the struct is a raii struct with its raii creator declared before the call, since the struct resource management rule tracks the array itself.
+- as the first argument of the array destroy function of an [array of raii structs](#arrays-of-raii-structs), e.g. `int_vector_destroy_array(vectors, 2)`, also as `&vectors[0]` or inside a callsite operator, `lend(vectors)`, when that function has the exact signature `void <struct name><suffix>(<struct name>* self, size_t n)` and the struct is a raii struct with its raii creator declared before the call, since the struct resource management rule tracks the array itself.
 
 Elements are reached through the span, e.g. `values_span.data[1]`, or through the span's functions, and a matrix through its span of rows, e.g. `matrix_span.data[1][2]`. An array without its span only gets the missing span reported, not every use of it.
 
@@ -2258,7 +2331,7 @@ int* pointer = values;                           // Reported: same
 
 ### Passing arrays and span data
 
-With `only_allow_array_passing_to_library_functions_and_spans: false`, only the span shape and the initialization rules above apply. With it set to `true`, arrays may only be passed directly to standard library functions, third-party functions, span pod creators, or struct initializers. This prevents array-to-pointer decay from hiding the array length and helps avoid passing an incorrect size to a function.
+With `only_allow_array_passing_to_library_functions_and_spans: false`, only the span shape and the initialization rules above apply. With it set to `true`, arrays may only be passed directly to standard library functions, third-party functions, span pod creators, struct initializers, the array destroy function of an [array of raii structs](#arrays-of-raii-structs), or the array functions of an [array of lightweight owning structs](#arrays-of-owning-structs). An array inside a callsite operator, e.g. `process(lend(values))`, counts as passed directly. This prevents array-to-pointer decay from hiding the array length and helps avoid passing an incorrect size to a function.
 
 The data of a span or const span is the array it views, so it is restricted too: `span.data`, `span->data` and pointer arithmetic on it such as `span.data + 1` may only be passed to standard library and third-party functions. A project function takes the span itself instead of its data and size separately, and not even a pod creator may get the data, since the size given with it could not be checked. The same goes for the pointer returned by a function named after the span, e.g. a getter `int* int_span_data(const int_span_t* self)`, when it is passed on directly. A pointer to a single element, e.g. `&span.data[i]`, reading or writing elements, and a pointer to the span itself are not restricted.
 
@@ -2316,7 +2389,7 @@ void example(int_span_t a, int_span_t b)
 
 This rule forbids struct and union fields that are const themselves. A const field makes the whole struct impossible to assign, or to set up in place after its declaration: for example, a make function can not fill in such a struct through a pointer. A pointer field may still point to const data, since the field itself can still be assigned. To make data read-only, make the whole object const instead.
 
-**Config key:** `const_field` · **Codes:** `CCW2401`
+**Config key:** `const_field` · **Codes:** `WSC2401`
 
 ```yaml
 rules:
@@ -2345,7 +2418,7 @@ struct values
 
 This rule forbids `goto` statements. That covers `goto label;` and the computed `goto *address;` of GNU C, also when hidden in a macro. Loops, `break`, `continue` and `return` cover the same needs in a structured way. Labels on their own are not reported, only the jumps to them.
 
-**Config key:** `no_goto` · **Codes:** `CCW2501`
+**Config key:** `no_goto` · **Codes:** `WSC2501`
 
 ```yaml
 rules:
@@ -2372,7 +2445,7 @@ done:                 // OK: a label is not a jump
 
 This rule requires the built-in number types (`short`, `int`, `long`, `long long` and their `unsigned` versions) to be used through a typedef. That can be a standard one such as `int32_t` and `uint64_t` from `<stdint.h>`, or one of the project's own such as `i32`. The size of `int` and `long` differs between platforms, while a typedef states the size the code relies on, and it can be changed in one place.
 
-**Config key:** `typedef_number` · **Codes:** `CCW2601`–`CCW2603`
+**Config key:** `typedef_number` · **Codes:** `WSC2601`–`WSC2603`
 
 ```yaml
 rules:
@@ -2505,9 +2578,9 @@ A suppression only applies to the file it is written in, so a header that turns 
 
 | Code | Reported when |
 |------|---------------|
-| `CCW0001` | A `WorkshopC off` is never turned back on in the same file |
-| `CCW0003` | A `WorkshopC on` has no preceding `WorkshopC off` |
-| `CCW0004` | A `WorkshopC off` comes while already turned off: suppressions can not be nested, and the first `on` ends the suppression |
+| `WSC0001` | A `WorkshopC off` is never turned back on in the same file |
+| `WSC0003` | A `WorkshopC on` has no preceding `WorkshopC off` |
+| `WSC0004` | A `WorkshopC off` comes while already turned off: suppressions can not be nested, and the first `on` ends the suppression |
 
 Every run counts the suppressed sections and the lines of code they suppress, in the [summary](usage.md#reading-the-output), and [`--list-suppressions`](usage.md#listing-suppressions) lists each section with its reason, so that the exceptions stay visible.
 
@@ -2518,7 +2591,7 @@ Every run counts the suppressed sections and the lines of code they suppress, in
 
 Every suppression should say why it exists. When this rule is on, each `// WorkshopC off` comment must be followed **on the very next line** by a comment that starts with `Reason: ` and gives a non-empty reason. A `/* Reason: ... */` block comment is also accepted. The reasons then show up in code review, and every exception in the codebase can be found and explained later.
 
-**Config key:** `suppression_reason_rule` · **Codes:** `CCW0002`
+**Config key:** `suppression_reason_rule` · **Codes:** `WSC0002`
 
 ```yaml
 rules:

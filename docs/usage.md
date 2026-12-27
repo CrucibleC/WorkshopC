@@ -65,7 +65,7 @@ Build folder: /repo/build (compile_commands_dir in the config)
 
 - A file given on the command line is analyzed, unless its path matches `third_party_includes`. Such a file is skipped and counted as third party, also when an editor runs WorkshopC on an open vendored file. A run given only such files reports nothing and ends with exit code `0`.
 - A folder is searched recursively for `.c` files. Folders that match `third_party_includes` and the folder of the compilation database are skipped.
-- Every `.c` file needs an entry in `compile_commands.json`, since WorkshopC analyzes it with the same flags as the build and never guesses them. A file without one, e.g. a new file the build was not configured for yet, or a file in a searched folder that no target compiles, is not analyzed: it gets the error `CCW0005` on its first line, and the run ends with [exit code](#exit-codes) `67`. Regenerate `compile_commands.json`, or add the file to the build.
+- Every `.c` file needs an entry in `compile_commands.json`, since WorkshopC analyzes it with the same flags as the build and never guesses them. A file without one, e.g. a new file the build was not configured for yet, or a file in a searched folder that no target compiles, is not analyzed: it gets the error `WSC0005` on its first line, and the run ends with [exit code](#exit-codes) `67`. Regenerate `compile_commands.json`, or add the file to the build.
 - Headers are checked through the `.c` files that include them. A problem in a header that is included by several files is only reported once.
 - Code in system headers and in `third_party_includes` folders is never reported, see [third-party code](configuration.md#third-party-code).
 
@@ -104,7 +104,7 @@ The output files are described in [Output files](#output-files).
 Each diagnostic is printed as one line: the file, line and column, a tab, the level (`warning` or `error`), the message, and the [diagnostic code](diagnostic-codes.md) in brackets.
 
 ```text
-src/deliver.c:16:19:	error: pointer 'hello' may have been moved to 'inbox_push' and can not be used until it is reassigned [CCW0908]
+src/deliver.c:16:19:	error: pointer 'hello' may have been moved to 'inbox_push' and can not be used until it is reassigned [WSC0908]
 ```
 
 The code identifies exactly which check reported the problem, and every code is listed with a link to its rule in [Diagnostic codes](diagnostic-codes.md). After the analysis, a summary gives the number of files the analysis came across, and the number of warnings and errors:
@@ -208,7 +208,7 @@ The diagnostics and the summary are printed to stderr, so that stdout is free fo
   "warnings": 0,
   "errors": 1,
   "diagnostics": [
-    {"file": "src/deliver.c", "line": 16, "column": 19, "level": "error", "code": "CCW0908", "name": "use-after-move", "message": "pointer 'hello' may have been moved to 'inbox_push' and can not be used until it is reassigned"}
+    {"file": "src/deliver.c", "line": 16, "column": 19, "level": "error", "code": "WSC0908", "name": "use-after-move", "message": "pointer 'hello' may have been moved to 'inbox_push' and can not be used until it is reassigned"}
   ]
 }
 ```
@@ -237,7 +237,7 @@ The exit code reports the result of the analysis. Codes 0 to 3 form a bitmask, `
 | `64` | Bad usage: an unknown option, no files given, a file or folder that does not exist, or no `.c` files found |
 | `65` | The config could not be loaded, or is [invalid](configuration.md#config-validation) |
 | `66` | The compilation database could not be found or loaded |
-| `67` | A source file could not be analyzed, so the analysis result is not complete: clang failed to process it (e.g. it does not compile), or it has no entry in `compile_commands.json` (`CCW0005`) |
+| `67` | A source file could not be analyzed, so the analysis result is not complete: clang failed to process it (e.g. it does not compile), or it has no entry in `compile_commands.json` (`WSC0005`) |
 | `68` | This build of WorkshopC may not run, e.g. a prerelease build after its expiry date. The reason is printed. `--help`, `--version` and `--license` still work. |
 
 Codes of `64` and above always mean that the tool itself could not complete the analysis, so they can never be confused with rule results.
